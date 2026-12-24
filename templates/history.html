@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}История запросов{% endblock %}
+{% block main %}
+<h1>История запросов</h1>
+<section class="card" aria-label="История запросов">
+  <form method="post" action="{{ url_for('repeat') }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Дата и время</th><th>Запрос</th><th class="num">Треков</th><th class="num">Оценка</th></tr></thead>
+    <tbody>{% for r in rows %}<tr><td><input type="radio" name="id" value="{{ r.id }}" aria-label="Выбрать запись" {{ 'checked' if loop.first }}></td><td>{{ r.created_at[8:10] }}.{{ r.created_at[5:7] }}.{{ r.created_at[:4] }} {{ r.created_at[11:16] }}</td><td>{{ r.text }}</td><td class="num">{{ r.total }}</td><td class="num">{{ r.rating or '—' }}</td></tr>{% else %}<tr><td colspan="5">История пуста.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="row" style="margin-top:18px">
+    {% if rows %}<button class="btn btn-primary">Повторить запрос</button><a class="btn btn-danger" href="#confirm">Очистить историю…</a>{% endif %}
+    <a class="btn btn-text" href="{{ url_for('index') }}">Закрыть</a>
+  </div>
+  </form>
+</section>
+{% endblock %}
+{% block status %}<span>Записей: {{ rows|length }}</span>{% endblock %}
+{% block modals %}
+<div class="modal" id="confirm">
+  <a class="modal-backdrop" href="#" aria-label="Закрыть окно"></a>
+  <section class="dialog small" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="dialog-head"><h2 id="confirm-title">Очистка истории</h2><a href="#" aria-label="Закрыть">×</a></div>
+    <div class="dialog-body"><div class="msg"><span class="icon ask" aria-hidden="true">?</span><p>Удалить всю историю запросов? Действие нельзя отменить.</p></div></div>
+    <form method="post" action="{{ url_for('clear_history') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><div class="dialog-foot"><button class="btn btn-text">Да</button><a class="btn btn-primary" href="#">Нет</a></div></form>
+  </section>
+</div>
+{% endblock %}

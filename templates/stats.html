@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Статистика{% endblock %}
+{% block main %}
+<h1>Статистика</h1>
+<div class="tiles">
+  <div class="tile"><div class="v">{{ queries }}</div><div class="l">Запросов</div></div>
+  <div class="tile"><div class="v">{{ rated }}</div><div class="l">Оценённых подборок</div></div>
+  <div class="tile"><div class="v">{{ ('%.1f'|format(average)).replace('.', ',') if average else '—' }}</div><div class="l">Средняя оценка</div></div>
+  <div class="tile"><div class="v">{{ clarified }} %</div><div class="l">Запросов с уточнением</div></div>
+</div>
+<section class="card" aria-label="Распределение оценок">
+  <h2>Распределение оценок</h2>
+  {% for r, pct in bars %}<div class="hbar"><span>{{ r }}</span><div class="track"><i style="width:{{ pct }}%"></i></div><span class="num">{{ pct }} %</span></div>{% endfor %}
+  <div class="row" style="margin-top:18px"><a class="btn btn-text" href="{{ url_for('index') }}">Закрыть</a></div>
+</section>
+{% endblock %}
+{% block status %}<span>Обновлено: {{ now }}</span>{% endblock %}

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Подбор музыки{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}"><span class="dot"></span>Подбор музыки</a>
+    <nav class="nav" aria-label="Главное меню"><ul role="menubar"><li><button type="button" class="item" aria-haspopup="true"><span><u>П</u>одбор</span></button><ul class="submenu" role="menu"><li role="none"><a class="item" role="menuitem" href="{{ url_for('index') }}"><span><u>Н</u>овый запрос</span></a></li><li role="none"><a class="item" role="menuitem" href="#clarify"><span><u>У</u>точнить запрос…</span></a></li><li role="none"><a class="item" role="menuitem" href="#rate"><span><u>О</u>ценить подборку…</span></a></li></ul></li><li><button type="button" class="item" aria-haspopup="true"><span><u>И</u>стория</span></button><ul class="submenu" role="menu"><li role="none"><a class="item" role="menuitem" href="{{ url_for('history') }}"><span><u>П</u>росмотреть историю</span></a></li><li role="none"><a class="item" role="menuitem" href="{{ url_for('history') }}#confirm"><span><u>О</u>чистить историю…</span></a></li></ul></li>{% if is_admin %}<li><button type="button" class="item" aria-haspopup="true"><span><u>А</u>дминистрирование</span></button><ul class="submenu" role="menu"><li role="none"><a class="item" role="menuitem" href="{{ url_for('catalog') }}"><span><u>К</u>аталог треков</span></a></li><li role="none"><a class="item" role="menuitem" href="{{ url_for('stats') }}"><span><u>С</u>татистика</span></a></li></ul></li>{% else %}<li><button type="button" class="item disabled" aria-haspopup="true" aria-disabled="true"><span><u>А</u>дминистрирование</span></button><ul class="submenu" role="menu"><li role="none"><a class="item disabled" role="menuitem" href="#login" aria-disabled="true" tabindex="-1"><span><u>К</u>аталог треков</span></a></li><li role="none"><a class="item disabled" role="menuitem" href="#login" aria-disabled="true" tabindex="-1"><span><u>С</u>татистика</span></a></li></ul></li>{% endif %}<li><button type="button" class="item" aria-haspopup="true"><span><u>У</u>чётная запись</span></button><ul class="submenu" role="menu">{% if is_admin %}<li role="none"><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="item" role="menuitem"><span>В<u>ы</u>йти</span></button></form></li>{% else %}<li role="none"><a class="item" role="menuitem" href="#login"><span><u>В</u>ойти…</span></a></li>{% endif %}</ul></li><li><button type="button" class="item" aria-haspopup="true"><span><u>С</u>правка</span></button><ul class="submenu" role="menu"><li role="none"><a class="item" role="menuitem" href="#about"><span><u>О</u> системе</span></a></li></ul></li></ul></nav>
+    <span class="who">{{ session.get('login', 'Гость') }}</span>
+  </header>
+  <main>{% block main %}{% endblock %}</main>
+  <footer class="status" role="status">{% block status %}{% endblock %}</footer>
+</div>
+{% block modals %}{% endblock %}
+<div class="modal" id="login">
+  <a class="modal-backdrop" href="#" aria-label="Закрыть окно"></a>
+  <section class="dialog small" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <div class="dialog-head"><h2 id="login-title">Вход в систему</h2><a href="#" aria-label="Закрыть">×</a></div>
+    <form method="post" action="{{ url_for('login') }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="dialog-body">
+      <div class="field"><label for="login-name">Логин</label><input type="text" id="login-name" name="login" autocomplete="username" required></div>
+      <div class="field"><label for="pwd">Пароль</label><input type="password" id="pwd" name="password" autocomplete="current-password" required></div>
+    </div>
+    <div class="dialog-foot"><a class="btn btn-text" href="#">Отмена</a><button class="btn btn-primary">Войти</button></div>
+    </form>
+  </section>
+</div>
+<div class="modal" id="about">
+  <a class="modal-backdrop" href="#" aria-label="Закрыть окно"></a>
+  <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <div class="dialog-head"><h2 id="about-title">О системе</h2><a href="#" aria-label="Закрыть">×</a></div>
+    <div class="dialog-body">
+      <p>Сервис подбирает музыку по описанию настроения или ситуации.</p>
+      <p>В запросе можно указать исполнителя, жанр и язык исполнения. Остальной текст сопоставляется с описаниями треков.</p>
+    </div>
+    <div class="dialog-foot"><a class="btn btn-primary" href="#">Закрыть</a></div>
+  </section>
+</div>
+<div class="modal" id="error">
+  <a class="modal-backdrop" href="#" aria-label="Закрыть окно"></a>
+  <section class="dialog small" role="dialog" aria-modal="true" aria-labelledby="error-title">
+    <div class="dialog-head"><h2 id="error-title">Ошибка</h2><a href="#" aria-label="Закрыть">×</a></div>
+    <div class="dialog-body"><div class="msg"><span class="icon err" aria-hidden="true">!</span><p>{{ error }}</p></div></div>
+    <div class="dialog-foot"><a class="btn btn-primary" href="#">ОК</a></div>
+  </section>
+</div>
+</body>
+</html>

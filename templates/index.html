@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Подбор музыки</h1>
+<section class="card" aria-label="Запрос">
+  <form method="post" action="{{ url_for('search') }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="field"><label for="query">Опишите настроение или ситуацию</label>
+      <textarea id="query" name="query" maxlength="500" placeholder="Спокойная музыка для дождливого вечера">{{ query.text if query }}</textarea></div>
+    <button class="btn btn-primary">Подобрать</button>
+  </form>
+</section>
+{% if parsed %}
+<ul class="chips" aria-label="Распознано в запросе">
+  <li><b>Язык запроса:</b> {{ parsed.query_language }}</li>
+  <li><b>Жанр:</b> {{ parsed.genre or 'не задан' }}</li>
+  <li><b>Исполнитель:</b> {{ parsed.artist or 'не задан' }}</li>
+  <li><b>Язык исполнения:</b> {{ languages.get(parsed.track_language, 'не задан') }}</li>
+  <li><b>Настроение:</b> {{ mood_names if parsed.moods else 'не задано' }}</li>
+</ul>
+{% endif %}
+{% if playlist %}
+<section class="card" aria-label="Подборка треков">
+  <h2>Подборка треков</h2>
+  {% if tracks %}
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Название</th><th>Жанр</th><th>Язык</th></tr></thead>
+    <tbody>{% for t in tracks %}<tr><td class="ctl"><a class="play" href="{{ listen(t) }}" target="_blank" rel="noopener" aria-label="Слушать «{{ t.title }}»"></a></td><td>{{ t.title }}<span class="sub">{{ t.artist }}</span></td><td>{{ t.genre }}</td><td>{{ t.language }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p>Ничего не найдено. Попробуйте смягчить условия запроса.</p>{% endif %}
+  <div class="row" style="margin-top:18px">
+    <a class="btn" href="#clarify">Уточнить запрос…</a>
+    {% if tracks %}<a class="btn btn-primary" href="#rate">Оценить подборку…</a>{% endif %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+{% block status %}{% if playlist %}<span>Найдено треков: {{ tracks|length }}</span>{% endif %}{% if rated %}<span>Спасибо, оценка сохранена</span>{% endif %}{% endblock %}
+{% block modals %}
+<div class="modal" id="clarify">
+  <a class="modal-backdrop" href="#" aria-label="Закрыть окно"></a>
+  <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="clarify-title">
+    <div class="dialog-head"><h2 id="clarify-title">Уточнение запроса</h2><a href="#" aria-label="Закрыть">×</a></div>
+    {% if query %}<form method="post" action="{{ url_for('clarify', query_id=query.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="dialog-body">
+      <p class="question">{{ 'Для подбора недостаточно данных. ' if not playlist }}Какое настроение, жанр или язык исполнения вы хотите?</p>
+      <div class="field"><label for="orig">Исходный запрос</label><input type="text" id="orig" value="{{ query.text }}" readonly></div>
+      <div class="field"><label for="answer">Ваш ответ</label><textarea id="answer" name="answer" maxlength="500" required></textarea></div>
+    </div>
+    <div class="dialog-foot"><a class="btn btn-text" href="#">Отмена</a><button class="btn btn-primary">Продолжить</button></div>
+    </form>{% else %}<div class="dialog-body"><p>Сначала отправьте запрос.</p></div>{% endif %}
+  </section>
+</div>
+<div class="modal" id="rate">
+  <a class="modal-backdrop" href="#" aria-label="Закрыть окно"></a>
+  <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="rate-title">
+    <div class="dialog-head"><h2 id="rate-title">Оценка подборки</h2><a href="#" aria-label="Закрыть">×</a></div>
+    {% if playlist and tracks %}<form method="post" action="{{ url_for('rate', query_id=query.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="dialog-body">
+      <fieldset class="rating"><legend>Оценка от 1 до 5</legend><input type="radio" name="rating" id="r1" value="1" required><label for="r1">1</label><input type="radio" name="rating" id="r2" value="2" required><label for="r2">2</label><input type="radio" name="rating" id="r3" value="3" required><label for="r3">3</label><input type="radio" name="rating" id="r4" value="4" required><label for="r4">4</label><input type="radio" name="rating" id="r5" value="5" required><label for="r5">5</label></fieldset>
+      <div class="field"><label for="comment">Комментарий</label><textarea id="comment" name="comment" maxlength="300"></textarea></div>
+    </div>
+    <div class="dialog-foot"><a class="btn btn-text" href="#">Отмена</a><button class="btn btn-primary">Отправить</button></div>
+    </form>{% else %}<div class="dialog-body"><p>Сначала получите подборку треков.</p></div>{% endif %}
+  </section>
+</div>
+{% endblock %}

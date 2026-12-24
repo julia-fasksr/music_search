@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Каталог треков{% endblock %}
+{% block main %}
+<h1>Каталог треков</h1>
+<section class="card" aria-label="Треки">
+  <div class="row end" style="margin-bottom:6px"><a class="btn btn-primary" href="{{ url_for('catalog', page=page) }}#edit">Добавить трек</a></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Название</th><th>Жанр</th><th>Язык</th><th class="num">Темп</th><th class="num">Энергичность</th><th class="num">Позитивность</th><th></th></tr></thead>
+    <tbody>{% for t in tracks %}<tr><td>{{ t.title }}<span class="sub">{{ t.artist }}</span></td><td>{{ t.genre }}</td><td>{{ t.language }}</td><td class="num">{{ t.tempo|int }}</td><td class="num">{{ '%.2f'|format(t.energy) }}</td><td class="num">{{ '%.2f'|format(t.valence) }}</td><td class="num"><div class="row end" style="flex-wrap:nowrap"><a class="btn btn-sm" href="{{ url_for('catalog', page=page, edit=t.id) }}#edit">Изменить</a><form method="post" action="{{ url_for('delete_track', track_id=t.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-sm btn-danger">Удалить</button></form></div></td></tr>{% endfor %}</tbody>
+  </table></div>
+  <nav class="pager" aria-label="Страницы">{% for n in range(1, pages + 1) %}<a href="{{ url_for('catalog', page=n) }}" {% if n == page %}aria-current="page"{% endif %}>{{ n }}</a>{% endfor %}</nav>
+</section>
+{% endblock %}
+{% block status %}<span>Треков в каталоге: {{ total }}</span>{% endblock %}
+{% block modals %}
+<div class="modal" id="edit">
+  <a class="modal-backdrop" href="#" aria-label="Закрыть окно"></a>
+  <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+    <div class="dialog-head"><h2 id="edit-title">Редактирование трека</h2><a href="#" aria-label="Закрыть">×</a></div>
+    <form method="post" action="{{ url_for('save_track') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ edit.id if edit }}">
+    <div class="dialog-body">
+      <div class="grid-2">
+        <div class="field"><label for="t">Название</label><input type="text" id="t" name="title" value="{{ edit.title if edit }}" required></div>
+        <div class="field"><label for="a">Исполнитель</label><input type="text" id="a" name="artist" value="{{ edit.artist if edit }}" required></div>
+        <div class="field"><label for="gn">Жанр</label><select id="gn" name="genre">{% for x in genres %}<option {{ 'selected' if edit and edit.genre == x }}>{{ x }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="ln">Язык исполнения</label><select id="ln" name="language">{% for k, v in languages.items() %}<option value="{{ k }}" {{ 'selected' if edit and edit.language == k }}>{{ v }}</option>{% endfor %}</select></div>
+      </div>
+      <div class="field"><label for="md">Описание настроения</label><textarea id="md" name="mood">{{ edit.mood if edit }}</textarea></div>
+      <div class="grid-3">
+        <div class="field"><label for="tp">Темп</label><input type="number" id="tp" name="tempo" min="20" max="300" value="{{ edit.tempo|int if edit }}" required></div>
+        <div class="field"><label for="en">Энергичность</label><input type="number" id="en" name="energy" min="0" max="1" step="0.01" value="{{ edit.energy if edit }}" required></div>
+        <div class="field"><label for="vl">Позитивность</label><input type="number" id="vl" name="valence" min="0" max="1" step="0.01" value="{{ edit.valence if edit }}" required></div>
+      </div>
+    </div>
+    <div class="dialog-foot"><a class="btn btn-text" href="#">Отмена</a><button class="btn btn-primary">Сохранить</button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}
